@@ -134,20 +134,18 @@ function TradeForm({ addTrade, balances }) {
   const [error, setError] = useState(null);
   const [preview, setPreview] = useState(null);
 
-  const API_KEY = process.env.REACT_APP_API_KEY;
-
   useEffect(() => {
     const fetchExchangeRate = async () => {
       if (baseCurrency && targetCurrency) {
         try {
           const response = await axios.get(
-            `https://api.1forge.com/quotes?pairs=${baseCurrency}/${targetCurrency}&api_key=${API_KEY}`
+            `https://open.er-api.com/v6/latest/${baseCurrency}`
           );
-          const selectedPair = response.data.find(
-            (pair) => pair.s === `${baseCurrency}/${targetCurrency}`
-          );
-          if (selectedPair) {
-            setExchangeRate(selectedPair.p);
+          const rates =
+            response.data && (response.data.rates || response.data.conversion_rates);
+          const rate = rates && rates[targetCurrency];
+          if (rate) {
+            setExchangeRate(rate);
             setError(null);
             setPreview(null);
           } else {
@@ -167,7 +165,7 @@ function TradeForm({ addTrade, balances }) {
     if (baseCurrency && targetCurrency) {
       fetchExchangeRate();
     }
-  }, [baseCurrency, targetCurrency, API_KEY]);
+  }, [baseCurrency, targetCurrency]);
 
   useEffect(() => {
     if (baseCurrency && targetCurrency && amount && exchangeRate) {
