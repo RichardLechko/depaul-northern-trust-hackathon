@@ -13,7 +13,7 @@ const Currency = () => {
   const [exchangeRates, setExchangeRates] = useState({});
   const [error, setError] = useState(null);
 
-  const apiUrl = "https://react-resume-api.vercel.app/api/currency";
+  const apiUrl = "https://open.er-api.com/v6/latest/USD";
 
   useEffect(() => {
     const fetchCurrencyData = async () => {
@@ -23,7 +23,11 @@ const Currency = () => {
           throw new Error("Network response was not ok");
         }
         const data = await response.json();
-        setExchangeRates(data.conversion_rates);
+        const rates = data && (data.rates || data.conversion_rates);
+        if (!rates) {
+          throw new Error("Invalid currency data received");
+        }
+        setExchangeRates(rates);
       } catch (error) {
         setError(error.message);
         console.error("Error fetching currency data:", error);

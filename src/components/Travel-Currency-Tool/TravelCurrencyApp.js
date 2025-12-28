@@ -25,8 +25,7 @@ ChartJS.register(
   Legend
 );
 
-const api_key = process.env.REACT_APP_GABBY;
-const base_url = "https://v6.exchangerate-api.com/v6";
+const base_url = "https://open.er-api.com/v6/latest";
 
 const TravelCurrencyApp = () => {
   const [homeCurrency, setHomeCurrency] = useState("USD");
@@ -38,10 +37,9 @@ const TravelCurrencyApp = () => {
 
   const fetchRealTimeExchangeRate = async (fromCurrency, toCurrency) => {
     try {
-      const response = await axios.get(
-        `${base_url}/${api_key}/latest/${fromCurrency}`
-      );
-      const conversionRate = response.data.conversion_rates[toCurrency];
+      const response = await axios.get(`${base_url}/${fromCurrency}`);
+      const rates = response.data && (response.data.rates || response.data.conversion_rates);
+      const conversionRate = rates && rates[toCurrency];
       if (!conversionRate) throw new Error("No conversion rate found");
       return conversionRate;
     } catch (error) {
